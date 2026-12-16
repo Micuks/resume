@@ -158,7 +158,7 @@
 	\item \zh{\textbf{长序列融合内核与端到端提速：}在 32 卡 H200、262K 序列统一 BF16 FA3 主线下，端到端训练较原 MegaMoE 基线提速约 17\%，超 HybridEP FP8 约 11\%。针对 3D packed mRoPE 融合 QK-RMSNorm 与 partial RoPE，反向利用 RoPE 正交可逆性复用 FA3 已存旋转后 Q/K，省去原始激活并省约 2.7 GiB 显存；另为 248K 词表实现单遍 Linear CE，支持有效行压缩、CP 均衡并直写 \texttt{main\_grad}。}
 \end{itemize}
 
-\zh{\role{多模态大模型 Keye 预训练 · \href{https://arxiv.org/abs/2612.11463}{\rmfamily CausalViT, arXiv:2612.11463} · Megatron / DeepSpeed}{2026.05 -- 2026.10}}
+\zh{\role{多模态大模型 Keye 预训练 · Megatron / DeepSpeed}{2026.05 -- 2026.10}}
 \zh{{\small\itshape 快手 · 可灵 AI 事业部 | AI Infra}\par}
 \begin{itemize}[parsep=0.25ex]
 	\item \zh{\textbf{长序列并行架构：}将 CP8 单样本训练长度从 131K 扩展至 2M visual tokens。为 CausalViT 实现 Context Parallel，为 GDN 先接入 Ulysses All-to-All，后优化为 FLA chunk CP 并扩展为支持帧边界切分的变长 CP，为 MoDA 时序注意力实现跨分片历史 K/V 通信，统一图片与视频混训的分片及损失归约；以 CP$=$1 为基准逐权重对齐梯度，通过 8 卡、每步 4M tokens 的整模验证。}
@@ -181,6 +181,10 @@
 
 
 \section{\zh{科研经历}}
+\zh{\role{CausalViT: A Native Causal Vision Encoder at Million-Token Scale}{\href{https://arxiv.org/abs/2612.11463}{\rmfamily arXiv:2612.11463} · 共同作者}}
+\begin{itemize}[parsep=0.25ex]
+	\item \zh{\textbf{百万级视觉 Token 训练系统：}快手可灵 AI 百万 token 级原生因果视觉编码器技术报告，负责长序列 Context Parallel、稀疏时序注意力内核加速及千卡预训练稳定性支撑。}
+\end{itemize}
 \zh{\role{DBPecker: 分布式数据库复合异常诊断系统}{PVLDB 2025 · 共同一作}}
 \begin{itemize}[parsep=0.25ex]
 	\item \zh{\textbf{复合异常根因诊断：}构建跨节点复合异常图，以相关性加权 PageRank 融合节点影响力与多标签异常概率对异常排序，再通过结构因果干预识别跨 OS 与数据库层的根因指标，在 OceanBase 集群故障注入中完成端到端验证。}

@@ -42,7 +42,7 @@
   \item \textbf{Long-context kernels and end-to-end speedup:} On 32 H200 GPUs at 262K context with unified BF16 FA3, sped up end-to-end training by $\sim$17\% over the original MegaMoE baseline and $\sim$11\% over HybridEP FP8. Fused QK-RMSNorm with packed 3D partial mRoPE, exploiting RoPE orthogonality in backward to reuse FA3's saved post-RoPE Q/K instead of raw activations, saving $\sim$2.7 GiB; also built a single-pass 248K-vocab Linear CE kernel with valid-row compaction, CP balancing, and direct \texttt{main\_grad} writes.
 \end{itemize}
 
-\role{Keye Multimodal Pre-training \textnormal{\normalfont\itshape{ | \href{https://arxiv.org/abs/2612.11463}{CausalViT (arXiv:2612.11463)} | Megatron / DeepSpeed}}}{2026.05 -- 2026.10}
+\role{Keye Multimodal Pre-training \textnormal{\normalfont\itshape{ | Megatron / DeepSpeed}}}{2026.05 -- 2026.10}
 {\small\itshape Kuaishou, Kling AI Business Unit | AI Infra\par}
 \begin{itemize}[parsep=0.25ex]
   \item \textbf{Long-context parallel architecture:} Scaled CP8 per-sample length from 131K to 2M visual tokens. Built Context Parallel for CausalViT; enabled Ulysses All-to-All for GDN before optimizing it to FLA chunk CP and extending it to variable-length CP split on frame boundaries; added cross-shard history K/V exchange for MoDA temporal attention, unifying mixed image-video sharding and loss reduction, and validated every weight gradient against a CP=1 reference at 4M tokens per step on 8 GPUs.
@@ -65,6 +65,10 @@
 
 
 \section{Research Experience}
+\role{CausalViT: A Native Causal Vision Encoder at Million-Token Scale}{\href{https://arxiv.org/abs/2612.11463}{\rmfamily arXiv:2612.11463} \textperiodcentered\ Co-author}
+\begin{itemize}[parsep=0.25ex]
+  \item \textbf{Million-token visual training system:} Technical report from Kuaishou Kling AI on a native causal vision encoder at million-token scale; built long-context Context Parallel, sparse temporal attention kernel acceleration, and 1K-GPU pre-training stability support.
+\end{itemize}
 \role{DBPecker: Compound Anomaly Diagnosis for Distributed Databases}{PVLDB 2025 \textperiodcentered\ Co-first Author}
 \begin{itemize}[parsep=0.25ex]
   \item \textbf{Compound anomaly diagnosis:} Built a cross-node compound-anomaly graph and ranked anomalies with correlation-weighted PageRank combining node influence and multi-label probabilities; applied structural-causal interventions to locate root-cause metrics across OS and database layers, validated end-to-end via fault injection on OceanBase clusters.
