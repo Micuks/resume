@@ -13,10 +13,9 @@
 *.lof
 *.lot
 
-# Built PDFs (CI builds these)
-resume-en.pdf
-resume-zh.pdf
-resume.pdf
+# Built PDFs (CI publishes these to the rolling `latest` GitHub Release)
+*.pdf
+output/
 
 # Local PNG previews (make preview)
 preview/
