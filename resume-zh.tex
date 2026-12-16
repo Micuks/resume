@@ -153,7 +153,7 @@
 \zh{\role{Qwen3.8-Next / Qwen3.6 长序列训练引擎优化 · FP8 / MegaMoE / Megatron}{2026.10 -- 至今}}
 \zh{{\small\itshape 快手 · 算法引擎部\ 训练引擎组 | AI Infra}\par}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{FP8 显存与精度优化：}面向 262K 长序列 256 专家混合架构训练，将 32 卡 H200 单卡峰值显存较原 MegaMoE 基线降低逾 20\%，低于 BF16 基线逾 10\%。按需转置并即用即释非 MoE 权重，\texttt{O-proj} 单次量化产出双视图后释放 BF16 输入，移除冗余专家权重副本并对 GDN 与 MoE 做整层重算；同时定位 FP8 主权重初始化落入量化死区的问题并建立回归校验，将 loss 偏差从 +4.2\% 降至 +0.3\%。}
+	\item \zh{\textbf{FP8 显存与精度优化：}面向 262K 长序列 256 专家混合架构训练，将 32 卡 H200 单卡峰值显存较原 MegaMoE 基线降低逾 20\%，低于 BF16 基线逾 10\%。优化非 MoE 层的 FP8 权重与激活生命周期，反向按需转置权重即用即释、以 FP8 激活替代 BF16 输入保存，移除冗余专家权重副本并对 GDN 与 MoE 整层重算；定位 FP8 主权重初始化落入量化死区，将 loss 偏差从 +4.2\% 降至 +0.3\%。}
 	\item \zh{\textbf{MegaMoE 布局解耦与训练稳定：}在不损失性能的前提下，将 MegaMoE 所需的 \texttt{interleave} up/gate 权重布局封装在 MegaMoE 流程内部，与 Megatron 主干解耦；在优化器边界原地量化，前向零拷贝读取、反向直写 \texttt{main\_grad} 消除大量中间拼接与临时梯度；修复 NVLink barrier 死锁及多模态动态路由尖峰导致的缓冲区越界。}
 	\item \zh{\textbf{长序列融合内核与端到端提速：}在 32 卡 H200、262K 序列统一 BF16 FA3 主线下，端到端训练较原 MegaMoE 基线提速约 17\%，超 HybridEP FP8 约 11\%。针对 3D packed mRoPE 融合 QK-RMSNorm 与 partial RoPE，反向利用 RoPE 正交可逆性复用 FA3 已存旋转后 Q/K，省去原始激活并省约 2.7 GiB 显存；另为 248K 词表实现单遍 Linear CE，支持有效行压缩、CP 均衡并直写 \texttt{main\_grad}。}
 \end{itemize}
