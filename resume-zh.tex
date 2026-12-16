@@ -137,60 +137,59 @@
 \vspace{-0.2ex}
 
 \section{\en{Education}\zh{教育经历}}
-\en{\datedsubsection{\textbf{Beijing University of Posts and Telecommunications}, Master Student}{09/2023 -- Present}}
+\en{\datedsubsection{\textbf{Beijing University of Posts and Telecommunications}, Master Student}{09/2024 -- 06/2027}}
 \zh{\datedsubsection{\textbf{北京邮电大学}, 硕士研究生}{2024/09 -- 2027/06}}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{计算机科学与技术（学硕），获\textbf{2024--2025 年度国家奖学金}；IDMG 实验室，师从邵蓥侠老师}
+	\item \zh{计算机科学与技术学硕，获\textbf{2024--2025 年度国家奖学金}；IDMG 实验室，师从邵蓥侠老师}
 \end{itemize}
 \en{\datedsubsection{\textbf{Beijing University of Posts and Telecommunications}, Bachelor of Engineering}{09/2020 -- 06/2024}}
 \zh{\datedsubsection{\textbf{北京邮电大学}, 工学学士}{2020/09 -- 2024/06}}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{计算机科学与技术（计算机学院实验班），综合成绩 91.91，排名 29/422（前 6.56\%）}
+	\item \zh{计算机科学与技术实验班，综合成绩 91.91，排名 29/442}
 \end{itemize}
 
 \section{\zh{实习经历}}
 
-\zh{\role{Qwen3.8-Next / Qwen3.6 训练引擎优化 · FP8 / MegaMoE / Megatron}{2026.10 -- 至今}}
+\zh{\role{Qwen3.8-Next / Qwen3.6 长序列训练引擎优化 · FP8 / MegaMoE / Megatron}{2026.10 -- 至今}}
 \zh{{\small\itshape 快手 · 算法引擎部\ 训练引擎组 | AI Infra}\par}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{Megatron FP8 训练优化：}面向 Qwen3.8-Next / Qwen3.6（GDN+Attn+MoE+MTP）262K 长序列训练，按 Hopper FP8 TN 布局管理 \texttt{X/dY/W} 生命周期：非 MoE \texttt{W\_col} 仅在 \texttt{dgrad} 前由 \texttt{W\_row} 免重量化转置、用完即释放，并跳过 \texttt{post\_all\_gather} 无效转置；\texttt{O-proj} 前向一次量化生成 \texttt{x\_row/x\_col}，反向仅保存 FP8 \texttt{x\_col}，不再保存 BF16 输入；删除 MegaMoE 不读取的专家 \texttt{W\_col}，再省约 2 GiB。配合 RoPE 按 CP rank 本地切分与 Attn 轻量重算，GDN+MoE 改为整层单 checkpoint，重算量基本不变、单层激活 168.6 $\to$ 4.2 MiB（$-$97.5\%）；35B-A3B 32 卡 H200 同布局峰值显存 $-$26.0\%（69.7 $\to$ 51.6 GiB）。}
-	\item \zh{\textbf{MegaMoE 全链路接入与优化：}将 CuTe DSL 融合核 MegaMoE 接入 Qwen3.6 并迁移至 Qwen3.8-Next：将 FP32 主权重、FP8 参数与 \texttt{main\_grad} 统一为 \texttt{interleave8} 布局，Adam 更新后原地量化；跨 DP 的 $128{\times}128$ 量化块先 MAX 归约统一 scale，专家逆序注册抵消 DDP 建桶倒序，前向以连续 3D 视图零拷贝接入，去除每步 160+ 次拼接重量化（链路累计步时 $-$555 ms、显存 $-$352 MiB）；以 \texttt{as\_strided} 将连续等距的 DDP 梯度桶构造为 3D 视图，\texttt{wgrad} epilogue 跨 microbatch 直接累加 \texttt{main\_grad}，去除 128 个 cast/add kernel 与 384 MiB 临时梯度；合并前反向工作区，以方向私有 4B 备份槽保存/恢复 NVLink barrier 相位避免死锁，配合 Triton 紧凑路由、GPU 溢出检查与分块转置（48 $\to$ 6.5 ms），这部分合计步时约 $-$0.34 s、单卡峰值显存 $-$2.5 GiB。}
-	\item \zh{\textbf{长序列算子融合与自研内核：}为 248K 大词表实现单遍 cross-entropy，梯度写回 \texttt{main\_grad}（1.62$\times$），并做 SFT 有效行压缩与 CP 均衡；融合 QK-Norm 与 partial mRoPE（3.09$\times$），优化 GDN 重算复用、\texttt{tile16} 与 AllToAll 融合；接入自研 SM90 两阶段 TMA 注意力反向核（较 FA3 快 15\%--21\%，\texttt{H=1} 时省 1.1 GiB），32 卡 262K 23 步精度对齐，同布局步时 $-$15.9\%（23.43 $\to$ 19.72 s）。}
+	\item \zh{\textbf{FP8 显存与精度优化：}面向 262K 长序列 256 专家混合架构训练，将 32 卡 H200 单卡峰值显存较原 MegaMoE 基线降低逾 20\%，低于 BF16 基线逾 10\%。按需转置并即用即释非 MoE 权重，\texttt{O-proj} 单次量化产出双视图后释放 BF16 输入，移除冗余专家权重副本并对 GDN 与 MoE 做整层重算；同时定位 FP8 主权重初始化落入量化死区的问题并建立回归校验，将 loss 偏差从 +4.2\% 降至 +0.3\%。}
+	\item \zh{\textbf{MegaMoE 布局解耦与训练稳定：}在不损失性能的前提下，将 MegaMoE 所需的 \texttt{interleave} up/gate 权重布局封装在 MegaMoE 流程内部，与 Megatron 主干解耦；在优化器边界原地量化，前向零拷贝读取、反向直写 \texttt{main\_grad} 消除大量中间拼接与临时梯度；修复 NVLink barrier 死锁及多模态动态路由尖峰导致的缓冲区越界。}
+	\item \zh{\textbf{长序列融合内核与端到端提速：}在 32 卡 H200、262K 序列统一 BF16 FA3 主线下，端到端训练较原 MegaMoE 基线提速约 17\%，超 HybridEP FP8 约 11\%。针对 3D packed mRoPE 融合 QK-RMSNorm 与 partial RoPE，反向利用 RoPE 正交可逆性复用 FA3 已存旋转后 Q/K，省去原始激活并省约 2.7 GiB 显存；另为 248K 词表实现单遍 Linear CE，支持有效行压缩、CP 均衡并直写 \texttt{main\_grad}。}
 \end{itemize}
 
-\zh{\role{多模态大模型 Keye 预训练 · Megatron/DeepSpeed 框架优化}{2026.05 -- 2026.10}}
+\zh{\role{多模态大模型 Keye 预训练 · \href{https://arxiv.org/abs/2612.11463}{\rmfamily CausalViT, arXiv:2612.11463} · Megatron / DeepSpeed}{2026.05 -- 2026.10}}
 \zh{{\small\itshape 快手 · 可灵 AI 事业部 | AI Infra}\par}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{实现长序列训练架构：}为 Causal-ViT 实现 Context Parallel，为 GDN 实现 Ulysses All-to-All、为 MoDA 时序注意力实现跨分片 halo 通信；支持图片--视频混训分片与损失归约，解除 CP 路径 batch size$=$1 限制，CP8 单样本训练长度从 131K 扩展至 2M visual tokens。}
-	\item \zh{\textbf{支撑千卡训练稳定性：}支撑 Stage-2 千卡长视频预训练（CP8$\times$DP128、GBS 2,048、单样本最高 2,048 帧/约 2M visual tokens）；定位 CP8 短视频空分片漏发反向 All-Reduce 导致 collective 序列失配与训练 hang，以计算图锚点统一各 rank 通信序列，修复后无复现。}
-	\item \zh{\textbf{MoDA 计算性能优化：}将 launch-bound、GPU 空转约 80\% 的逐帧 Python 循环重构为跨帧批处理，支持 batch size$>$1，单层/端到端提速 5.4$\times$/1.28$\times$；进一步设计 chunked packed MoDA，按 QKV、gate、attention 与 output 分阶段切分中间张量配合反向重算，在显存峰值仅小幅增加、仍支持 2M 序列训练的前提下单层再提速 3.36$\times$，并完成 BF16 单层前反向梯度对齐，真实训练 eval 表现无下降。}
-	\item \zh{\textbf{分布式优化器：}定位 Muon 与 ZeRO-1/2 reduce-scatter 不兼容的根因：分区参数缺少 Newton-Schulz 所需完整归约梯度；向 DeepSpeed 上游提交切片定向传播与 owner rank 冗余更新修复，\textbf{PR\#8141 已合入 master}。}
+	\item \zh{\textbf{长序列并行架构：}将 CP8 单样本训练长度从 131K 扩展至 2M visual tokens。为 CausalViT 实现 Context Parallel，为 GDN 先接入 Ulysses All-to-All，后优化为 FLA chunk CP 并扩展为支持帧边界切分的变长 CP，为 MoDA 时序注意力实现跨分片历史 K/V 通信，统一图片与视频混训的分片及损失归约；以 CP$=$1 为基准逐权重对齐梯度，通过 8 卡、每步 4M tokens 的整模验证。}
+	\item \zh{\textbf{千卡训练稳定性：}保障千卡 Stage-2 长视频预训练稳定运行，覆盖 CP8$\times$DP128、单样本最高 2,048 帧规模。定位到短视频空分片跳过反向 All-Reduce 导致各卡通信顺序错位并触发 hang，通过计算图锚点对齐各 rank 通信序列，修复后千卡训练未再复现。}
+	\item \zh{\textbf{MoDA 加速与 TileLang 稀疏核：}将逐帧 Python 循环重构为跨帧批处理与低显存 chunked packing，单层最高提速 5.4$\times$，配对端到端提速 1.44$\times$。进一步基于 TileLang 自研结构化稀疏时序注意力前后向核，在核内现算 3$\times$3 邻域与边界掩码、共享邻域 K/V 避免展开大规模历史缓存，并以 online softmax 与帧内 FA3 统一归约，已用于千卡 Stage-2 训练。}
+	\item \zh{\textbf{DeepSpeed Muon 优化器支持：}定位 Muon 与 ZeRO-1/2 reduce-scatter 不兼容的根因在于分区参数缺少 Newton-Schulz 所需的完整归约梯度；在不增加通信次数与额外开销的前提下，通过切片定向传播与 owner rank 冗余更新解决该问题，\textbf{DeepSpeed PR\#8141 已合入 master}。}
 \end{itemize}
 
 \zh{\role{Flink 大状态计算调优}{2026.03 -- 2026.05}}
 \zh{{\small\itshape 华为 · 计算产品线 | AI 工程师}\par}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{状态访问链路优化：}面向 Flink 1.16.3 + RocksDB 大状态场景，构建 Value/Map 双层堆内缓存与 MapState EMPTY/SINGLE 快照；进一步以 Mailbox 攒批驱动 MultiGet 异步预取和同 key 本地预聚合，并在 MemTable/SST 前加入 whole-key Bloom miss gate，减少序列化、JNI 往返与无效读取。}
-	\item \zh{\textbf{在鲲鹏平台取得显著性能收益：}在亿级数据量的 Nexmark 评测中，逐 Query 平均吞吐较 RocksDB StateBackend 在鲲鹏平台提升 50\%，并通过 CDC 数据一致性检验。}
+	\item \zh{\textbf{大状态链路优化与评测：}在亿级数据的 Nexmark 15 条查询评测中，平均吞吐较 RocksDB StateBackend 在 x86 提升 61.8\%、在鲲鹏提升 42.8\%，并通过 CDC 数据一致性检验。面向 Flink 1.16.3 与 RocksDB 场景构建双层堆内缓存，结合异步批量 MultiGet 预取、同 key 本地预聚合与全键 Bloom 过滤，大幅减少序列化、JNI 往返及无效磁盘读。}
 \end{itemize}
 
 \section{\zh{项目经历}}
 \zh{\role{SQLForge：执行反馈驱动的 Text-to-SQL Agent 后训练\textnormal{\normalfont\itshape{ | QLoRA / GRPO / vLLM}}}{2026.01 -- 2026.05}}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{执行反馈后训练与交互式自纠错：}构建 Agent 后训练管线——生成多 teacher ReAct 轨迹并用真实执行结果回填 Observation，QLoRA SFT 后接自研 GRPO 循环与格式/合法性/结构/部分执行/最终正确性稠密奖励；推理侧设计 Direct SQL + 执行失败后 ReAct 多轮交互，沙箱执行草稿 SQL 并按 Observation 修正，Spider 执行正确率 78.6\%，较 ReAct SFT direct-only 71.7\% 提升 6.9pp（Hard 难度 +13.4\%）。}
+	\item \zh{\textbf{执行反馈后训练与自纠错：}在 Spider 上取得 78.6\% 执行正确率，较 ReAct SFT direct-only 基线 71.7\% 提升 6.9 个百分点，Hard 难度提升 13.4\%。基于真实 SQLite 执行结果回填多 teacher ReAct 轨迹，经 QLoRA SFT 后接入自研多维稠密奖励 GRPO 循环；推理侧采用 Direct SQL 配合失败后沙箱 ReAct 多轮修正。}
 \end{itemize}
 
 
 \section{\zh{科研经历}}
 \zh{\role{DBPecker: 分布式数据库复合异常诊断系统}{PVLDB 2025 · 共同一作}}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{复合异常诊断：}构建跨节点 compound anomaly graph，以相关性加权 PageRank 融合节点影响力与多标签异常概率，输出按影响排序的 $\langle$node, anomaly$\rangle$ 序列；通过结构因果模型干预识别跨 OS/数据库层根因指标，并在 OceanBase 集群故障注入完成端到端验证。}
+	\item \zh{\textbf{复合异常根因诊断：}构建跨节点复合异常图，以相关性加权 PageRank 融合节点影响力与多标签异常概率对异常排序，再通过结构因果干预识别跨 OS 与数据库层的根因指标，在 OceanBase 集群故障注入中完成端到端验证。}
 \end{itemize}
 
 \section{\en{Skills}\zh{技能}}
 \begin{itemize}[parsep=0.25ex]
-	\item \zh{\textbf{大模型系统：}Megatron-LM、DeepSpeed、Transformer Engine FP8、Triton、PyTorch、vLLM、SFT/GRPO/ReAct；千卡预训练性能、显存与 kernel 优化；}
-	\item \zh{\textbf{编程与工具：}熟练使用 C++/Python 与 Claude Code、Codex；了解 Java/Go/Rust；熟悉 Linux、Git、Docker、CMake；}
+	\item \zh{\textbf{大模型系统与内核：}Megatron-LM、DeepSpeed、Transformer Engine FP8、Triton、TileLang、NVSHMEM、Nsight Systems/Compute、PyTorch、vLLM；千卡预训练性能、显存与 kernel 优化；}
+	\item \zh{\textbf{编程与工具：}熟练使用 C++、Python；了解 Java、Go、Rust；熟悉 Linux、Git、Docker、CMake；}
 	\item \zh{\textbf{英语与荣誉：}雅思 7.5（阅读/听力 8.5）、六级 594；中国机器人及人工智能大赛百度 Apollo 自动驾驶仿真赛全国一等奖。}
 \end{itemize}
 
